@@ -3,23 +3,15 @@ import { Button } from 'src/ui/button';
 import { RadioGroup } from 'src/ui/radio-group';
 import { Select } from 'src/ui/select';
 import { Separator } from 'src/ui/separator';
-import { useState, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import clsx from 'clsx';
 import styles from './ArticleParamsForm.module.scss';
 import { fontColors, backgroundColors, contentWidthArr, fontSizeOptions, fontFamilyOptions, defaultArticleState } from 'src/constants/articleProps';
-import { optionsType } from 'src/index';
+import { FormValues } from 'src/index';
+import { useOutsideClickClose } from 'src/ui/select/hooks/useOutsideClickClose';
 
-
-const defaultOptions: optionsType = {
-		'--font-family': defaultArticleState.fontFamilyOption.value,
-		'--font-size': defaultArticleState.fontSizeOption.value,
-		'--font-color': defaultArticleState.fontColor.value,
-		'--container-width': defaultArticleState.contentWidth.value,
-		'--bg-color': defaultArticleState.backgroundColor.value,
-	};
-
-	
-export const ArticleParamsForm = (props: { handleOptions: (options: optionsType) => void }) => {
+export const ArticleParamsForm = (props: { handleOptions: (formValues: FormValues) => void; }) => {
+	const formRef = useRef<HTMLDivElement>(null);
 	const [isOpen, setIsOpen] = useState(false);
 	const toggleForm = () => {
 		setIsOpen(!isOpen);
@@ -37,27 +29,40 @@ export const ArticleParamsForm = (props: { handleOptions: (options: optionsType)
 		SetFontColor(defaultArticleState.fontColor);
 		SetBackColor(defaultArticleState.backgroundColor);
 		SetContentWidth(defaultArticleState.contentWidth);
-		props.handleOptions(defaultOptions);
+		props.handleOptions({
+			fontFamily: defaultArticleState.fontFamilyOption.value,
+			fontSize: defaultArticleState.fontSizeOption.value,
+			fontColor: defaultArticleState.fontColor.value,
+			containerWidth: defaultArticleState.contentWidth.value,
+			bgColor: defaultArticleState.backgroundColor.value,
+		});
 	}
 
 	function setOptions() {
-		const options: optionsType = {
-			'--font-family': font.value,
-			'--font-size': fontSize.value,
-			'--font-color': fontColor.value,
-			'--container-width': contentWidth.value,
-			'--bg-color': backColor.value,
-		};
-		props.handleOptions(options);
+		props.handleOptions({
+			fontFamily: font.value,
+			fontSize: fontSize.value,
+			fontColor: fontColor.value,
+			containerWidth: contentWidth.value,
+			bgColor: backColor.value,
+		});
+		setIsOpen(false);
 	}
+
+	useOutsideClickClose({
+		isOpen: isOpen,
+		onChange: setIsOpen,
+		rootRef: formRef
+	})
 	return (
 		<>
 			<ArrowButton isOpen={isOpen} onClick={toggleForm} />
-			<aside className={clsx(styles.container, {
+			<aside ref={formRef} className={clsx(styles.container, {
 				[styles.container_open]: isOpen
 			})}>
-				<form className={styles.form} onSubmit={(e: React.FormEvent) => {
+				<form className={styles.form} onReset={resetOptions} onSubmit={(e: React.FormEvent) => {
 					e.preventDefault();
+					setOptions();
 				}}>
 					<Select title='шрифт' selected={font} options={fontFamilyOptions} onChange={SetFont}></Select>
 					<RadioGroup title='размер шрифта' name='font-size' options={fontSizeOptions} selected={fontSize} onChange={SetFontSize}></RadioGroup>
@@ -66,8 +71,8 @@ export const ArticleParamsForm = (props: { handleOptions: (options: optionsType)
 					<Select title='цвет фона' selected={backColor} options={backgroundColors} onChange={SetBackColor}></Select>
 					<Select title='ширина контента' selected={contentWidth} options={contentWidthArr} onChange={SetContentWidth}></Select>
 					<div className={styles.bottomContainer}>
-						<Button title='Сбросить' htmlType='reset' type='clear' onClick={resetOptions} />
-						<Button title='Применить' htmlType='submit' type='apply' onClick={setOptions} />
+						<Button title='Сбросить' htmlType='reset' type='clear' />
+						<Button title='Применить' htmlType='submit' type='apply' />
 					</div>
 				</form>
 			</aside>

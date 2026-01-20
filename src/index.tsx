@@ -12,6 +12,14 @@ import styles from './styles/index.module.scss';
 const domNode = document.getElementById('root') as HTMLDivElement;
 const root = createRoot(domNode);
 
+export type FormValues = {
+	fontFamily: string,
+	fontSize: string,
+	fontColor: string,
+	containerWidth: string,
+	bgColor: string,
+}
+
 export type optionsType = {
 	'--font-family': string,
 	'--font-size': string,
@@ -21,18 +29,28 @@ export type optionsType = {
 }
 
 const App = () => {
-	const [Options, SetOptions] = useState({
+	const [options, setOptions] = useState({
 		'--font-family': defaultArticleState.fontFamilyOption.value,
 		'--font-size': defaultArticleState.fontSizeOption.value,
 		'--font-color': defaultArticleState.fontColor.value,
 		'--container-width': defaultArticleState.contentWidth.value,
 		'--bg-color': defaultArticleState.backgroundColor.value,
 	})
-	const handleOptions = (newOptions: optionsType) => SetOptions(newOptions);
+	
+	const handleOptions  = (newOptions: FormValues) => {
+		setOptions({
+			'--font-family': newOptions.fontFamily,
+			'--font-size': newOptions.fontSize,
+			'--font-color': newOptions.fontColor,
+			'--container-width': newOptions.containerWidth,
+			'--bg-color': newOptions.bgColor,
+		});
+	};
+	
 	return (
 		<main
 			className={clsx(styles.main)}
-			style={ Options as CSSProperties }>
+			style={options as CSSProperties}>
 			<ArticleParamsForm handleOptions={handleOptions} />
 			<Article />
 		</main>
